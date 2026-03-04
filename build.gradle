@@ -1,0 +1,65 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '1.8.21'
+    id 'com.github.johnrengelman.shadow' version '6.1.0'
+}
+
+sourceCompatibility = 11
+targetCompatibility = 11
+
+apply plugin: 'java'
+apply plugin: 'kotlin'
+
+compileKotlin {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+
+    kotlinOptions {
+        jvmTarget = "11"
+        apiVersion = "1.8"
+        languageVersion = "1.8"
+    }
+}
+
+compileTestKotlin {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+
+    kotlinOptions {
+        jvmTarget = "11"
+        apiVersion = "1.8"
+        languageVersion = "1.8"
+    }
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven { url "https://s3-eu-west-1.amazonaws.com/furhat-maven/releases"}
+    maven { url 'https://repo.gradle.org/gradle/libs-releases' }
+    maven { url "https://repo1.maven.org/maven2/" }
+}
+
+dependencies {
+    implementation 'com.furhatrobotics.furhatos:furhat-commons:2.8.4'
+    implementation 'io.github.sashirestela:simple-openai:3.8.2'
+}
+
+jar {
+    def lowerCasedName = baseName.toLowerCase()
+    def normalizedName = lowerCasedName.substring(0,1).toUpperCase() + lowerCasedName.substring(1)
+    manifest.attributes(
+            'Class-Path': configurations.compileClasspath.collect { it.getName() }.join(' '),
+            'Main-Class': "furhatos.app.${lowerCasedName}.${normalizedName}Skill"
+    )
+}
+
+shadowJar {
+    manifest {
+        exclude '**/Log4j2Plugins.dat'
+        exclude '**/node_modules'
+    }
+    from "skill.properties"
+    from "assets"
+    extension 'skill'
+}
+22
